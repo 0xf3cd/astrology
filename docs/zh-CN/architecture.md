@@ -32,7 +32,7 @@ src/astrology/
   chart.py          组合与不可变命盘结果
   _comparison.py    来源兼容性与已存命盘对象选择
   cross_aspects.py  静态比较给定命盘，保留双侧来源
-  event_records.py  共用的事件模型记录及显示错误
+  event_records.py  共用的事件模型记录、UTC 读取及显示错误
   transits.py       移动对固定源盘的精确区间事件
   moving_events.py  有序移动对象对的精确相位
   returns.py        基于精确行运命中的本命后行星返照选择

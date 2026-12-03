@@ -37,7 +37,7 @@ src/astrology/
   chart.py          Composition and immutable chart results
   _comparison.py    Source compatibility and stored-chart object selection
   cross_aspects.py  Static comparison of supplied charts, retaining both sources
-  event_records.py  Shared event-provider records and display errors
+  event_records.py  Shared event-provider records, UTC readout and display errors
   transits.py       Exact moving-to-fixed-source interval events
   moving_events.py  Exact aspects between ordered moving pairs
   returns.py        Post-natal planetary return selection over exact transit hits
