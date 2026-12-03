@@ -34,27 +34,29 @@ def return_hits(
   start_utc: datetime,
   end_utc: datetime,
 ) -> TransitHits:
-  """Find Body returns in the TT interval converted from UTC bounds, as TransitHits.
+  """Find post-natal Body returns in the converted TT interval, as TransitHits.
 
   body must be present on the NatalChart. The same-body conjunction search uses
-  transit_hits, including its converted-TT interval, domain and failure contracts.
+  transit_hits, including its half-open [start, end) converted-TT interval, domain
+  and failure contracts.
   Only hits strictly later than the natal TT are retained; an exact natal hit does
   not count. Distinct events are never merged by a time tolerance. The natal
   contact's numerical approximation can be reported just after natal TT and pass
   this filter; the cutoff does not establish that it is a distinct later return.
-  For a return well after birth, choose an interval around that event.
+  When looking for a return well after birth, choose an interval around the return
+  you want to examine.
   An empty hits tuple is valid. Pass a retained hit to
   moment_chart with an explicit location and configuration to build its chart.
   See entry.solar_lunar_returns.
 
   Wrong natal/body types raise TypeError; a missing natal body raises ValueError.
 
-  在 UTC 边界转换后的 TT 区间内查找所选 Body 的返照，返回 TransitHits。
-  body 须已存在于 NatalChart。同星体合相搜索使用 transit_hits，沿用其转换后 TT 区间、
+  在 UTC 边界转换后的 TT 区间内查找所选 Body 本命后的返照，返回 TransitHits。
+  body 须已存在于 NatalChart。同星体合相搜索使用 transit_hits，沿用其转换后左闭右开 TT 区间、
   有效域及失败合同。只保留严格晚于本命 TT 的命中，本命时刻的精确命中不计入。
-  不按时间容差合并不同的事件。本命接触的数值近似可能报告在本命 TT 之后并通过过滤；
+  不按时间容差合并不同的事件。本命接触的数值近似可能报告在稍晚于本命 TT 的时刻并通过过滤；
   仅按时刻截断不能证明它是后来发生的另一次返照。
-  若关心出生很久之后的返照，可选择该事件附近的区间。
+  若关心出生很久之后的返照，可选择你要考察的那次返照附近的区间。
   hits 可以为空。将保留的命中连同显式地点和配置交给 moment_chart，
   即可建立返照时刻的盘。
   定义见 entry.solar_lunar_returns。natal 或 body 类型不符时抛 TypeError；

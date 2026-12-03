@@ -575,6 +575,8 @@ def test_return_knowledge_preserves_sources_translations_and_editorial_states() 
   assert all(text.text("en") and text.text("zh-CN") for text in excerpts)
   assert all(text.translation_credit == "astrology contributors" for text in excerpts)
   rule = catalog.variant("rule.project.solar_lunar_returns")
+  assert "can retain the natal contact" in rule.limits.en
+  assert rule.limits.zh is not None and "本命接触的数值近似" in rule.limits.zh
   assert "project conventions" in rule.tradition.en
   assert rule.tradition.zh is not None and "项目约定" in rule.tradition.zh
 

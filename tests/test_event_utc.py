@@ -1,5 +1,6 @@
 """Common exact-event UTC reader. 精确事件共用的 UTC 读取入口。"""
 
+from dataclasses import fields
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
@@ -78,6 +79,15 @@ def test_both_families_use_the_same_adapter(
 def test_common_reader_rejects_non_hits(value: object) -> None:
   with pytest.raises(TypeError, match="TransitHit or MovingAspectHit"):
     event_utc(value)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("moving_pair", (False, True))
+def test_common_reader_rejects_hit_subclasses(moving_pair: bool) -> None:
+  hit = _hit(moving_pair)
+  subclass = type("HitSubclass", (type(hit),), {})
+  derived = subclass(**{field.name: getattr(hit, field.name) for field in fields(hit)})
+  with pytest.raises(TypeError, match="TransitHit or MovingAspectHit"):
+    event_utc(derived)
 
 
 def test_unpublished_old_readers_are_removed() -> None:

@@ -81,7 +81,7 @@ contact's numerical approximation can be reported just after natal TT and pass
 this filter. It must not be assumed to be a distinct later return.
 Reliable identification and exclusion of that contact is tracked in
 [#107](https://github.com/0xf3cd/astrology/issues/107).
-For a return well after birth, search around that event.
+When looking for a return well after birth, search around the return you want to examine.
 The rest of the result retains the original chart, supplied UTC and converted TT
 bounds, selected body, effective models, domains and versions.
 

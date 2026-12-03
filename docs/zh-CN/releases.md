@@ -14,10 +14,10 @@
 选定命中后，将其与显式地点和配置传给 `moment_chart`。
 这项计算约定不表示每个星体都有已确立的返照解读传统。
 
-出生附近有一项已知限制：本命接触的数值近似可能报告在本命 TT 之后，并通过返照过滤。
+出生附近有一项已知限制：本命接触的数值近似可能报告在稍晚于本命 TT 的时刻，并通过返照过滤。
 该修复延后至 [#107](https://github.com/0xf3cd/astrology/issues/107)，
-待 [celestial-calendar #454](https://github.com/0xf3cd/celestial-calendar/issues/454)
-的参考接触支持完成后接入。本版保留现有过滤，尚不能可靠识别并排除该接触。
+与 [celestial-calendar #454](https://github.com/0xf3cd/celestial-calendar/issues/454)
+协同推进。本版保留现有过滤，尚不能可靠识别并排除该接触。
 
 [`moving_aspect_events`](https://github.com/0xf3cd/astrology/blob/v0.6.0/docs/zh-CN/moving_events.md)
 不依赖本命盘，搜索有序的移动对象配对，保留两侧事件模型记录、原始事件 TT 和相对运动。

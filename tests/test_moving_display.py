@@ -94,12 +94,19 @@ def test_populated_and_empty_tables_keep_both_roles_relative_direction_and_tt(
   assert "[moon]" in empty and "[sun]" in empty and "2460370.5" in empty
 
 
-def test_explicitly_synthetic_public_major_aspect_tangent_preserves_nonzero_relative_rate() -> None:
+@pytest.mark.parametrize("language", ("en", "zh-CN"))
+def test_explicitly_synthetic_public_major_aspect_tangent_preserves_nonzero_relative_rate(
+  language: str,
+) -> None:
   result = _result()
   hit = replace(result.hits[0], direction=RelativeDirection.TANGENT)
   assert hit.relative_rate_deg_per_tt_day == 1
-  text = format_moving_events(replace(result, hits=(hit,)), load_catalog())
-  assert "difference tangent | 1.0 |" in text
+  text = format_moving_events(
+    replace(result, hits=(hit,)),
+    load_catalog(),
+    language=language,  # type: ignore[arg-type]
+  )
+  assert ("difference tangent | 1.0 |" if language == "en" else "相切 | 1.0 |") in text
 
 
 def test_populated_table_converts_only_retained_times(monkeypatch: pytest.MonkeyPatch) -> None:

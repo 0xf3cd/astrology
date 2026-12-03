@@ -24,8 +24,9 @@ def event_utc(hit: TransitHit | MovingAspectHit) -> datetime.datetime:
   initializes upstream time conversion, without searching or calculating houses.
   The hit and its raw TT are unchanged.
 
-  Pre-1972 UT1 substitutes and conversion/range failures raise EventDisplayError,
-  retaining the source TT and cause. Native CelestialError propagates unchanged.
+  Pre-1972 UT1 substitutes and conversion/range failures raise EventDisplayError
+  with the source TT. Conversion/range failures also retain the upstream message
+  and chained cause. Native CelestialError propagates unchanged.
   Python datetime cannot represent a leap second: near leap boundaries display
   can repeat a second, enter the next day/year or reverse order. Membership,
   ordering and classification continue to use hit.jde_tt.
@@ -34,8 +35,9 @@ def event_utc(hit: TransitHit | MovingAspectHit) -> datetime.datetime:
   接受 TransitHit（包括返照）和 MovingAspectHit；仅延迟初始化上游时刻转换，
   不搜索事件或计算宫位，命中及其原始 TT 不变。
 
-  1972 年前的 UT1 替代值及转换或范围失败抛 EventDisplayError，保留源 TT 和异常因果链；
-  原生 CelestialError 原样传播。Python datetime 无法表示闰秒：闰秒边界的显示值可能重复
+  1972 年前的 UT1 替代值及转换或范围失败抛 EventDisplayError，保留源 TT；
+  转换或范围失败还保留上游错误文本和异常因果链。原生 CelestialError 原样传播。
+  Python datetime 无法表示闰秒：闰秒边界的显示值可能重复
   一秒、进入次日或次年，或逆转顺序。区间归属、排序和分类仍使用 hit.jde_tt。
   """
   from astrology.moving_events import MovingAspectHit
