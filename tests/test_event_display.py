@@ -24,11 +24,11 @@ from astrology import (
   TransitHit,
   TransitHits,
   TransitSource,
+  event_utc,
   format_moving_events,
   format_return_hits,
   format_transit_hits,
   load_catalog,
-  transit_hit_utc,
 )
 from tools.installed_check import _cross_source
 
@@ -113,7 +113,7 @@ def test_empty_tables_and_imports_stay_native_free(
 
 def test_ordinary_hit_utc_needs_no_location_or_chart() -> None:
   hit = _hit()
-  converted = transit_hit_utc(hit)
+  converted = event_utc(hit)
   assert converted == datetime(2024, 3, 22, 17, 40, 34, 47537, tzinfo=UTC)
   assert hit.jde_tt == ORDINARY_JDE
 
@@ -121,14 +121,14 @@ def test_ordinary_hit_utc_needs_no_location_or_chart() -> None:
 @pytest.mark.parametrize("value", [None, True, "hit", 2460392.0])
 def test_hit_utc_rejects_wrong_types(value: object) -> None:
   with pytest.raises(TypeError, match="TransitHit"):
-    transit_hit_utc(cast(TransitHit, value))
+    event_utc(cast(TransitHit, value))
 
 
 def test_hit_type_validation_works_under_optimized_python() -> None:
   program = (
-    "from astrology import transit_hit_utc\n"
+    "from astrology import event_utc\n"
     "try:\n"
-    "  transit_hit_utc(None)\n"
+    "  event_utc(None)\n"
     "except TypeError:\n"
     "  pass\n"
     "else:\n"
@@ -147,7 +147,7 @@ def test_pre_1972_ut1_substitute_is_not_labeled_ordinary_utc() -> None:
   floor = native.utc_to_jde(native.CivilDateTime(1972, 1, 1, 0))
   for value in (floor, floor - 1 / 86400, 2441000.0):
     with pytest.raises(EventDisplayError) as raised:
-      transit_hit_utc(_hit(value))
+      event_utc(_hit(value))
     assert type(raised.value) is EventDisplayError
     assert not isinstance(raised.value, (ChartDomainError, TransitDomainError))
     assert raised.value.jde_tt == value
@@ -157,10 +157,10 @@ def test_1972_floor_plus_one_ulp_is_modern_utc() -> None:
   floor = native.utc_to_jde(native.CivilDateTime(1972, 1, 1, 0))
   import math
 
-  assert transit_hit_utc(_hit(math.nextafter(floor, math.inf))) == datetime(
+  assert event_utc(_hit(math.nextafter(floor, math.inf))) == datetime(
     1972, 1, 1, 0, 0, 0, 40, tzinfo=UTC
   )
-  assert transit_hit_utc(_hit(native.utc_to_jde(native.CivilDateTime(1972, 7, 1, 0)))) == datetime(
+  assert event_utc(_hit(native.utc_to_jde(native.CivilDateTime(1972, 7, 1, 0)))) == datetime(
     1972, 7, 1, 0, 0, 0, 999994, tzinfo=UTC
   )
 
@@ -168,7 +168,7 @@ def test_1972_floor_plus_one_ulp_is_modern_utc() -> None:
 @pytest.mark.parametrize("value", [1867521.5, 13689325.5, 5373485.0])
 def test_display_range_errors_have_display_specific_type_and_cause(value: float) -> None:
   with pytest.raises(EventDisplayError) as raised:
-    transit_hit_utc(_hit(value))
+    event_utc(_hit(value))
   assert type(raised.value) is EventDisplayError
   assert raised.value.operation == "jde_to_utc"
   assert raised.value.upstream_message
@@ -183,7 +183,7 @@ def test_native_conversion_failure_propagates_unchanged(monkeypatch: pytest.Monk
 
   monkeypatch.setattr(native, "jde_to_utc", reject)
   with pytest.raises(native.CelestialError) as raised:
-    transit_hit_utc(_hit())
+    event_utc(_hit())
   assert raised.value is failure
 
 
@@ -199,7 +199,7 @@ def test_hit_conversion_uses_the_celestial_adapter(monkeypatch: pytest.MonkeyPat
 
   monkeypatch.setattr(adapter, "_civil_from_tt", observed)
   hit = _hit()
-  assert transit_hit_utc(hit) == datetime(2024, 3, 22, 17, 40, 34, 47537, tzinfo=UTC)
+  assert event_utc(hit) == datetime(2024, 3, 22, 17, 40, 34, 47537, tzinfo=UTC)
   assert calls == [hit.jde_tt]
 
 
@@ -207,19 +207,19 @@ def test_leap_interior_display_can_enter_next_year_and_reverse() -> None:
   first = _hit(2457754.5007916666)
   second = _hit(2457754.5007997686)
   third = _hit(2457754.500800926)
-  assert transit_hit_utc(first) == datetime(2017, 1, 1, 0, 0, 0, 215991, tzinfo=UTC)
-  assert transit_hit_utc(second) == datetime(2017, 1, 1, 0, 0, 0, 916007, tzinfo=UTC)
-  assert transit_hit_utc(third) == datetime(2017, 1, 1, 0, 0, 0, 15987, tzinfo=UTC)
+  assert event_utc(first) == datetime(2017, 1, 1, 0, 0, 0, 215991, tzinfo=UTC)
+  assert event_utc(second) == datetime(2017, 1, 1, 0, 0, 0, 916007, tzinfo=UTC)
+  assert event_utc(third) == datetime(2017, 1, 1, 0, 0, 0, 15987, tzinfo=UTC)
   assert first.jde_tt < second.jde_tt < third.jde_tt
-  assert transit_hit_utc(second) > transit_hit_utc(third)
-  assert transit_hit_utc(second).isoformat(timespec="seconds") == transit_hit_utc(third).isoformat(
+  assert event_utc(second) > event_utc(third)
+  assert event_utc(second).isoformat(timespec="seconds") == event_utc(third).isoformat(
     timespec="seconds"
   )
 
 
 def test_leap_start_two_binary64_sides_are_not_called_a_midpoint() -> None:
-  before = transit_hit_utc(_hit(2457754.5007891664))
-  after = transit_hit_utc(_hit(2457754.500789167))
+  before = event_utc(_hit(2457754.5007891664))
+  after = event_utc(_hit(2457754.500789167))
   assert before == datetime(2016, 12, 31, 23, 59, 59, 999979, tzinfo=UTC)
   assert after == datetime(2017, 1, 1, 0, 0, 0, 20, tzinfo=UTC)
 
@@ -232,7 +232,7 @@ def test_microsecond_rounding_carries_year_but_seconds_display_truncates(
     "jde_to_utc",
     lambda value: native.CivilDateTime(2099, 12, 31, 1 - 1e-12),
   )
-  converted = transit_hit_utc(_hit())
+  converted = event_utc(_hit())
   assert converted == datetime(2100, 1, 1, tzinfo=UTC)
   assert converted.isoformat(timespec="seconds") == "2100-01-01T00:00:00+00:00"
   monkeypatch.setattr(
@@ -240,7 +240,7 @@ def test_microsecond_rounding_carries_year_but_seconds_display_truncates(
     "jde_to_utc",
     lambda value: native.CivilDateTime(2024, 1, 1, 0.999999 / 86400),
   )
-  truncated = transit_hit_utc(_hit())
+  truncated = event_utc(_hit())
   assert truncated.microsecond == 999999
   assert truncated.isoformat(timespec="seconds") == "2024-01-01T00:00:00+00:00"
   for formatter in (format_transit_hits, format_return_hits):

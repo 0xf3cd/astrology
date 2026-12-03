@@ -14,18 +14,19 @@ from astrology.chart import Chart, NatalChart, _require_chart
 from astrology.config import AspectRule, HouseSystem, MajorAspect
 from astrology.cross_aspects import CrossChartAspects
 from astrology.dignities import HouseRulers
+from astrology.event_records import event_utc
 from astrology.house_overlays import CrossChartHouseOverlays
 from astrology.knowledge import Catalog, Concept
 from astrology.knowledge.catalog import _configuration_name
 from astrology.knowledge.catalog import _current_name as _raw_current_name
 from astrology.knowledge.records import _LANGUAGES, Language
 from astrology.lunar_phase import LunarPhaseResult
-from astrology.moving_events import MovingAspectEvents, RelativeDirection, moving_hit_utc
+from astrology.moving_events import MovingAspectEvents, RelativeDirection
 from astrology.objects import Axis, ChartObject
 from astrology.returns import _require_return_result
 from astrology.summaries import SignDistribution
 from astrology.transit_aspects import TransitAspects
-from astrology.transits import TransitDirection, TransitHits, transit_hit_utc
+from astrology.transits import TransitDirection, TransitHits
 from astrology.zodiac import (
   _ELEMENT_RULE_ID,
   _MODALITY_RULE_ID,
@@ -260,13 +261,13 @@ _EVENT_DIRECTIONS = {
 }
 _RELATIVE_DIRECTIONS = {
   "en": {
-    RelativeDirection.INCREASING: "separation increasing",
-    RelativeDirection.DECREASING: "separation decreasing",
-    RelativeDirection.TANGENT: "separation tangent",
+    RelativeDirection.INCREASING: "difference increasing",
+    RelativeDirection.DECREASING: "difference decreasing",
+    RelativeDirection.TANGENT: "difference tangent",
   },
   "zh-CN": {
-    RelativeDirection.INCREASING: "角距增大",
-    RelativeDirection.DECREASING: "角距减小",
+    RelativeDirection.INCREASING: "黄经差增大",
+    RelativeDirection.DECREASING: "黄经差减小",
     RelativeDirection.TANGENT: "相切",
   },
 }
@@ -725,13 +726,13 @@ def format_transit_hits(result: TransitHits, catalog: Catalog, *, language: Lang
   """Format retained exact hits with UTC and raw TT, roles, models and directions.
 
   The table includes supplied UTC and converted TT bounds. Empty results do not
-  initialize native astronomy. Populated rows call transit_hit_utc and therefore
+  initialize native astronomy. Populated rows call event_utc and therefore
   initialize only TT-to-civil conversion, never another search, houses or a chart.
   Conversion rounds the day fraction to microseconds; the table then truncates
   to whole seconds. Raw TT remains authoritative.
 
   以 UTC 和原始 TT 显示保留的精确命中，列出对象角色、模型和方向。表中包含给定 UTC
-  与转换后 TT 区间。空结果不初始化原生天文；非空行调用 transit_hit_utc，仅初始化
+  与转换后 TT 区间。空结果不初始化原生天文；非空行调用 event_utc，仅初始化
   TT 到民用时刻的转换，不重新搜索、计算宫位或建盘。转换先把日小数舍入到微秒，
   表格再截断到整秒；原始 TT 仍是事件依据。
   """
@@ -743,7 +744,7 @@ def format_transit_hits(result: TransitHits, catalog: Catalog, *, language: Lang
     lines.append(
       " | ".join(
         (
-          transit_hit_utc(hit).isoformat(timespec="seconds"),
+          event_utc(hit).isoformat(timespec="seconds"),
           f"{_name(hit.moving_object, catalog, language)} [{hit.moving_object.value}]",
           f"{_name(hit.natal_object, catalog, language)} [{hit.natal_object.value}]",
           _name(hit.aspect, catalog, language),
@@ -766,12 +767,12 @@ def format_moving_events(
 ) -> str:
   """Render both moving roles, relative motion, UTC and raw TT using supplied vocabulary.
 
-  Empty results are native-free. Populated rows use moving_hit_utc's conversion-only
+  Empty results are native-free. Populated rows use event_utc's conversion-only
   path. UTC is displayed to whole seconds without changing raw-TT ordering.
   Invalid result/catalog types raise TypeError; an unknown language raises ValueError.
 
   用给定词汇显示两侧移动角色、相对运动、UTC 及原始 TT。空结果不调用原生库；
-  非空行仅用 moving_hit_utc 转换时刻。UTC 显示到整秒，不改变原始 TT 排序。
+  非空行仅用 event_utc 转换时刻。UTC 显示到整秒，不改变原始 TT 排序。
   结果或目录类型无效抛 TypeError；语言无效抛 ValueError。
   """
   _event_inputs(result, catalog, language, MovingAspectEvents)
@@ -795,7 +796,7 @@ def format_moving_events(
     lines.append(
       " | ".join(
         (
-          moving_hit_utc(hit).isoformat(timespec="seconds"),
+          event_utc(hit).isoformat(timespec="seconds"),
           f"{_name(hit.first_object, catalog, language)} [{hit.first_object.value}]",
           f"{_name(hit.second_object, catalog, language)} [{hit.second_object.value}]",
           _name(hit.aspect, catalog, language),
@@ -834,7 +835,7 @@ def format_return_hits(result: TransitHits, catalog: Catalog, *, language: Langu
     lines.append(
       " | ".join(
         (
-          transit_hit_utc(hit).isoformat(timespec="seconds"),
+          event_utc(hit).isoformat(timespec="seconds"),
           f"{_name(body, catalog, language)} [{body.value}]",
           _EVENT_DIRECTIONS[language][hit.direction],
           repr(hit.jde_tt),

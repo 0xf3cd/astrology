@@ -67,7 +67,7 @@ docs/zh-CN/         对应的中文指南与说明
 它保留源盘，不为移动侧制造出生记录或宫位几何。
 
 `moving_events.py` 负责有序移动对象对选择、相对方向结果及主要相位查询组合。
-`event_records.py` 定义两类事件共用的 `TransitSource` 事件模型记录及 `EventDisplayError`。
+`event_records.py` 定义两类事件共用的 `TransitSource` 事件模型记录、`EventDisplayError` 及 `event_utc` 读取入口。
 `TransitSource` 和 `EventDisplayError` 仍可通过既有的 `transits` 导入路径使用。
 
 `returns.py` 负责只接纳本命盘、选择十个天体的返照规则。它委托 `transit_hits`，
@@ -85,7 +85,7 @@ docs/zh-CN/         对应的中文指南与说明
 
 包导入、知识查询、分类、摘要及给定命盘的比较都不初始化原生天文库。
 `natal_chart`、`moment_chart`、`transit_hits` 和 `moving_aspect_events` 仅在调用时加载天文适配层。
-`return_hits` 校验来源及星体后委托 `transit_hits`。`transit_hit_utc`、`moving_hit_utc` 与非空事件表延迟使用
+`return_hits` 校验来源及星体后委托 `transit_hits`。`event_utc` 与非空事件表延迟使用
 TT 到民用时刻的转换，不搜索事件或建盘；空事件表与普通字段读取仍不初始化原生天文。
 `resolve_birth_time` 读取时区数据，`load_catalog` 读取包内知识；格式化函数使用调用方传入的
 目录，不读取目录资源。

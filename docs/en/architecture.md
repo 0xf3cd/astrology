@@ -81,7 +81,7 @@ source chart without creating a moving-side birth record or house geometry.
 
 `moving_events.py` owns ordered moving-pair selection, relative-direction results
 and major-aspect query composition. `event_records.py` owns the `TransitSource`
-provider record and `EventDisplayError` shared by both event families.
+provider record, `EventDisplayError` and `event_utc` reader shared by both event families.
 `TransitSource` and `EventDisplayError` remain importable through `transits`.
 
 `returns.py` owns natal-only, ten-body return selection. It delegates to
@@ -104,7 +104,7 @@ Package imports, knowledge queries, classifications, summaries and supplied-char
 comparisons do not initialize native astronomy. `natal_chart`, `moment_chart`,
 `transit_hits` and `moving_aspect_events`
 load the astronomy adapter only when called. `return_hits` delegates to `transit_hits`
-after validating its source/body. `transit_hit_utc`, `moving_hit_utc` and populated event tables
+after validating its source/body. `event_utc` and populated event tables
 lazily use TT-to-civil conversion without event search or chart construction.
 Empty event tables and ordinary field reads remain native-free.
 `resolve_birth_time` reads timezone data, and `load_catalog` reads packaged

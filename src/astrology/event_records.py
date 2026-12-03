@@ -1,12 +1,51 @@
-"""Provider records and display errors shared by exact-event queries.
+"""Provider records and UTC display shared by exact-event queries.
 
-精确事件查询共用的事件模型记录及显示错误。
+精确事件查询共用的事件模型记录及 UTC 显示。
 """
 
+from __future__ import annotations
+
+import datetime
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from astrology._validation import finite_number, nonempty_text
 from astrology.objects import AstronomicalObject, _is_astronomical_object
+
+if TYPE_CHECKING:
+  from astrology.moving_events import MovingAspectHit
+  from astrology.transits import TransitHit
+
+
+def event_utc(hit: TransitHit | MovingAspectHit) -> datetime.datetime:
+  """Read an exact event's TT as an aware UTC datetime, without a location or chart.
+
+  Accepts TransitHit (including returns) and MovingAspectHit. Conversion lazily
+  initializes upstream time conversion, without searching or calculating houses.
+  The hit and its raw TT are unchanged.
+
+  Pre-1972 UT1 substitutes and conversion/range failures raise EventDisplayError,
+  retaining the source TT and cause. Native CelestialError propagates unchanged.
+  Python datetime cannot represent a leap second: near leap boundaries display
+  can repeat a second, enter the next day/year or reverse order. Membership,
+  ordering and classification continue to use hit.jde_tt.
+
+  将精确事件的 TT 读为带时区的 UTC datetime，无需地点或建盘。
+  接受 TransitHit（包括返照）和 MovingAspectHit；仅延迟初始化上游时刻转换，
+  不搜索事件或计算宫位，命中及其原始 TT 不变。
+
+  1972 年前的 UT1 替代值及转换或范围失败抛 EventDisplayError，保留源 TT 和异常因果链；
+  原生 CelestialError 原样传播。Python datetime 无法表示闰秒：闰秒边界的显示值可能重复
+  一秒、进入次日或次年，或逆转顺序。区间归属、排序和分类仍使用 hit.jde_tt。
+  """
+  from astrology.moving_events import MovingAspectHit
+  from astrology.transits import TransitHit
+
+  if type(hit) not in (TransitHit, MovingAspectHit):
+    raise TypeError("hit must be a TransitHit or MovingAspectHit")
+  from astrology.celestial import event_utc as convert_tt
+
+  return convert_tt(hit.jde_tt)
 
 
 class EventDisplayError(ValueError):

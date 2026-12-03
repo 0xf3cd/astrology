@@ -14,11 +14,16 @@
 选定命中后，将其与显式地点和配置传给 `moment_chart`。
 这项计算约定不表示每个星体都有已确立的返照解读传统。
 
+出生附近有一项已知限制：本命接触的数值近似可能报告在本命 TT 之后，并通过返照过滤。
+该修复延后至 [#107](https://github.com/0xf3cd/astrology/issues/107)，
+待 [celestial-calendar #454](https://github.com/0xf3cd/celestial-calendar/issues/454)
+的参考接触支持完成后接入。本版保留现有过滤，尚不能可靠识别并排除该接触。
+
 [`moving_aspect_events`](https://github.com/0xf3cd/astrology/blob/v0.6.0/docs/zh-CN/moving_events.md)
 不依赖本命盘，搜索有序的移动对象配对，保留两侧事件模型记录、原始事件 TT 和相对运动。
 新月／满月查询使用相同的事件组合。配对顺序及月亮减太阳的月相约定仍明确保留。
 
-新增 `transit_hit_utc` 和 `moving_hit_utc`，将保留的行运／返照或移动配对命中的 TT
+新增 `event_utc`，将保留的行运／返照或移动配对命中的 TT
 转为带时区的 UTC `datetime`。
 [事件表格](https://github.com/0xf3cd/astrology/blob/v0.6.0/docs/zh-CN/transits.md)
 用传入的词汇显示保留的行运／返照及移动配对结果，不再次搜索，也不要求地点或宫位计算。

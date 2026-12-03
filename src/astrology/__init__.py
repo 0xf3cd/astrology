@@ -60,7 +60,7 @@ from astrology.dignities import (
   essential_dignities,
   sign_ruler,
 )
-from astrology.event_records import EventDisplayError, TransitSource
+from astrology.event_records import EventDisplayError, TransitSource, event_utc
 from astrology.house_overlays import (
   CrossChartHouseOverlays,
   HouseOverlay,
@@ -75,7 +75,6 @@ from astrology.moving_events import (
   MovingEventDomainError,
   RelativeDirection,
   moving_aspect_events,
-  moving_hit_utc,
 )
 from astrology.objects import Axis
 from astrology.returns import return_hits
@@ -103,7 +102,6 @@ from astrology.transits import (
   TransitDomainError,
   TransitHit,
   TransitHits,
-  transit_hit_utc,
   transit_hits,
 )
 from astrology.zodiac import (
@@ -190,6 +188,7 @@ __all__ = [
   "cross_chart_house_overlays",
   "element_of",
   "essential_dignities",
+  "event_utc",
   "find_aspects",
   "format_chart",
   "format_cross_aspects",
@@ -207,7 +206,6 @@ __all__ = [
   "modality_of",
   "moment_chart",
   "moving_aspect_events",
-  "moving_hit_utc",
   "natal_chart",
   "natal_lunar_phase",
   "prepare_natal_input",
@@ -218,7 +216,6 @@ __all__ = [
   "sign_of",
   "sign_ruler",
   "transit_aspects",
-  "transit_hit_utc",
   "transit_hits",
   "truncate_display",
 ]

@@ -14,14 +14,14 @@ relative angle and rate are **Moon minus Sun**:
 
 ```{doctest}
 >>> from datetime import UTC, datetime
->>> from astrology import (Body, MajorAspect, moving_aspect_events, moving_hit_utc,
+>>> from astrology import (Body, MajorAspect, moving_aspect_events, event_utc,
 ...     format_moving_events, load_catalog)
 >>> events = moving_aspect_events(
 ...     pairs=((Body.SUN, Body.MOON),),
 ...     aspects=(MajorAspect.CONJUNCTION, MajorAspect.OPPOSITION),
 ...     start_utc=datetime(2024, 1, 1, tzinfo=UTC),
 ...     end_utc=datetime(2024, 2, 1, tzinfo=UTC))
->>> [(moving_hit_utc(hit).isoformat(timespec="seconds"), hit.aspect.value,
+>>> [(event_utc(hit).isoformat(timespec="seconds"), hit.aspect.value,
 ...   hit.direction.value) for hit in events.hits]
 [('2024-01-11T11:57:27+00:00', 'conjunction', 'increasing'), ('2024-01-25T17:54:00+00:00', 'opposition', 'increasing')]
 >>> table = format_moving_events(events, load_catalog())
@@ -31,8 +31,8 @@ Exact moving-pair events
 ...     if row.startswith(("UTC |", "2024-")):
 ...         print(" | ".join(row.split(" | ")[:6]))
 UTC | First moving object | Second moving object | Aspect | Branch | Relative direction
-2024-01-11T11:57:27+00:00 | Sun [sun] | Moon [moon] | Conjunction | 0°00'00" | separation increasing
-2024-01-25T17:54:00+00:00 | Sun [sun] | Moon [moon] | Opposition | +180°00'00" | separation increasing
+2024-01-11T11:57:27+00:00 | Sun [sun] | Moon [moon] | Conjunction | 0°00'00" | difference increasing
+2024-01-25T17:54:00+00:00 | Sun [sun] | Moon [moon] | Opposition | +180°00'00" | difference increasing
 ```
 
 <!-- /usage: moving.events -->
@@ -70,7 +70,7 @@ from `events.sources`; see [event-provider records](transits.md#read-and-retain-
 | `hit.separation_deg`, `hit.deviation_deg` | Canonical second-minus-first angle and its signed deviation from the branch, in (-180, 180] |
 | `hit.first_longitude_deg`, `hit.second_longitude_deg` | Raw apparent geocentric tropical longitudes at the same event TT, in degrees |
 | `hit.first_rate_deg_per_tt_day`, `hit.second_rate_deg_per_tt_day` | Raw rates; `relative_rate_deg_per_tt_day` is second minus first |
-| `hit.direction` | `RelativeDirection`: separation increasing, decreasing or tangent, not either body's direct/retrograde motion |
+| `hit.direction` | `RelativeDirection`: longitude difference increasing, decreasing or tangent, not either body's direct/retrograde motion |
 | `events.sources` | One `TransitSource` per distinct requested identity, in first-appearance order |
 
 The table's Branch column displays `branch_deg`, using second minus first;
@@ -132,7 +132,7 @@ Supply a location and chart configuration only when calculating houses:
 ...     ChartConfig(HouseSystem.WHOLE_SIGN, (Body.SUN, Body.MOON), ()))
 >>> chart.moment.source_jde_tt == hit.jde_tt
 True
->>> chart.moment.utc == moving_hit_utc(hit)
+>>> chart.moment.utc == event_utc(hit)
 True
 ```
 

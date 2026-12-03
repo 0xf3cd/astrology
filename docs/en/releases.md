@@ -16,12 +16,19 @@ post-natal same-body conjunction in the requested interval, including recrossing
 Pass a chosen hit to `moment_chart` with an explicit location and configuration.
 This calculation convention does not establish interpretive traditions for every body.
 
+Known limitation near birth: a numerical approximation of the natal contact can
+be reported slightly after natal TT and pass the return filter. The correction
+is deferred to [#107](https://github.com/0xf3cd/astrology/issues/107), following
+the reference-contact work in
+[celestial-calendar #454](https://github.com/0xf3cd/celestial-calendar/issues/454).
+This version retains the existing filter; it does not certify exclusion of that contact.
+
 [`moving_aspect_events`](https://github.com/0xf3cd/astrology/blob/v0.6.0/docs/en/moving_events.md)
 searches ordered moving pairs without a natal chart, retaining both provider
 records, raw event TT and relative motion. New/full-moon queries use the same event
 composition. Pair order and the Moon-minus-Sun phase convention remain explicit.
 
-New `transit_hit_utc` and `moving_hit_utc` functions convert a retained
+The new `event_utc` function converts a retained
 transit/return or moving-pair hit's TT to a timezone-aware UTC `datetime`.
 The [event tables](https://github.com/0xf3cd/astrology/blob/v0.6.0/docs/en/transits.md)
 format retained transit/return and moving-pair results with supplied vocabulary,

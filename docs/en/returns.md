@@ -76,25 +76,27 @@ True
 ```
 
 Pre-natal hits and a hit exactly at natal TT do not count. Distinct events are
-not merged by a time tolerance. When the interval includes the birth instant,
-the event provider's numerical search may return a distinct hit just after natal
-TT. It passes the strictly-later filter. To exclude such near-natal hits, choose
-an interval around the later return of interest. The rest
-of the result retains the original chart, supplied UTC and converted TT bounds,
-selected body, effective models, domains and versions.
+not merged by a time tolerance. A known limitation near birth is that the natal
+contact's numerical approximation can be reported just after natal TT and pass
+this filter. It must not be assumed to be a distinct later return.
+Reliable identification and exclusion of that contact is tracked in
+[#107](https://github.com/0xf3cd/astrology/issues/107).
+For a return well after birth, search around that event.
+The rest of the result retains the original chart, supplied UTC and converted TT
+bounds, selected body, effective models, domains and versions.
 
 ## Read UTC and format event tables
 
-Use `transit_hit_utc` to read a retained hit as an aware UTC `datetime`; no
+Use `event_utc` to read a retained hit as an aware UTC `datetime`; no
 location or chart construction is needed. `format_return_hits` renders the
 validated return result in English or Chinese and includes the supplied UTC and
 converted TT intervals, model identity and versions. For the model identifier
 format, see [retained model provenance](transits.md#read-and-retain-the-result):
 
 ```{doctest}
->>> from astrology import format_return_hits, load_catalog, transit_hit_utc
+>>> from astrology import format_return_hits, load_catalog, event_utc
 >>> catalog = load_catalog()
->>> transit_hit_utc(mercury.hits[0]).isoformat(timespec="seconds")
+>>> event_utc(mercury.hits[0]).isoformat(timespec="seconds")
 '2024-03-01T02:18:31+00:00'
 >>> print(format_return_hits(mercury, catalog))
 Planetary returns

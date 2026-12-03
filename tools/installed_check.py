@@ -205,7 +205,7 @@ def calculation_observations(
       "chart": json.loads(chart_observations(chart)),
       "moving_events": {
         "search": repr(moving[0]),
-        "utc": [astrology.moving_hit_utc(hit).isoformat() for hit in moving[0].hits],
+        "utc": [astrology.event_utc(hit).isoformat() for hit in moving[0].hits],
         "text": {
           language: astrology.format_moving_events(moving[0], catalog, language=language)
           for language in languages

@@ -118,7 +118,7 @@ See [moment charts](moments.md) for fixed-instant comparisons and bilingual outp
 
 ```{eval-rst}
 .. automodule:: astrology.event_records
-   :members: TransitSource, EventDisplayError
+   :members: TransitSource, EventDisplayError, event_utc
    :member-order: bysource
 ```
 
@@ -128,7 +128,7 @@ See [exact transit hits](transits.md) for a UTC-interval search and result field
 
 ```{eval-rst}
 .. automodule:: astrology.transits
-   :members: TransitDirection, TransitDomainError, TransitHit, TransitHits, transit_hit_utc, transit_hits
+   :members: TransitDirection, TransitDomainError, TransitHit, TransitHits, transit_hits
    :undoc-members:
    :member-order: bysource
 ```
@@ -139,7 +139,7 @@ See [moving-pair events](moving_events.md) for search, UTC tables and event char
 
 ```{eval-rst}
 .. automodule:: astrology.moving_events
-   :members: RelativeDirection, MovingEventDomainError, MovingAspectHit, MovingAspectEvents, moving_hit_utc, moving_aspect_events
+   :members: RelativeDirection, MovingEventDomainError, MovingAspectHit, MovingAspectEvents, moving_aspect_events
    :undoc-members:
    :member-order: bysource
 ```
