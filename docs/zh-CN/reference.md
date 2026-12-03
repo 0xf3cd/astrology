@@ -118,11 +118,11 @@
    :no-index:
 ```
 
-## 事件模型记录及显示错误
+## 事件模型记录、UTC 读取及显示错误
 
 ```{eval-rst}
 .. automodule:: astrology.event_records
-   :members: TransitSource, EventDisplayError
+   :members: TransitSource, EventDisplayError, event_utc
    :member-order: bysource
    :no-index:
 ```
@@ -133,7 +133,7 @@ UTC 区间搜索及结果字段见[精确行运命中](transits.md)。
 
 ```{eval-rst}
 .. automodule:: astrology.transits
-   :members: TransitDirection, TransitDomainError, TransitHit, TransitHits, transit_hit_utc, transit_hits
+   :members: TransitDirection, TransitDomainError, TransitHit, TransitHits, transit_hits
    :undoc-members:
    :member-order: bysource
    :no-index:
@@ -145,7 +145,7 @@ UTC 区间搜索及结果字段见[精确行运命中](transits.md)。
 
 ```{eval-rst}
 .. automodule:: astrology.moving_events
-   :members: RelativeDirection, MovingEventDomainError, MovingAspectHit, MovingAspectEvents, moving_hit_utc, moving_aspect_events
+   :members: RelativeDirection, MovingEventDomainError, MovingAspectHit, MovingAspectEvents, moving_aspect_events
    :undoc-members:
    :member-order: bysource
    :no-index:

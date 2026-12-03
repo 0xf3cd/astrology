@@ -94,13 +94,13 @@ class MovingAspectHit:
 
   Time is JDE(TT), longitudes are degrees and rates are degrees per TT day.
   signed_difference_deg retains the provider's first-minus-second angle; separation_deg and
-  deviation_deg use second-minus-first in (-180, 180]. direction describes that
-  relative separation, not either object's motion. At a tangent, the reported
+  deviation_deg use second-minus-first in (-180, 180]. direction follows the
+  unwrapped second-minus-first longitude, not either object's motion. At a tangent, the reported
   relative rate need not be exactly zero.
 
   一个主要相位分支，保留两侧移动角色及事件原值。时刻为 JDE(TT)，黄经以度计，速率为
   度/TT 日。signed_difference_deg 保留上游第一侧减第二侧；separation_deg 与
-  deviation_deg 使用第二侧减第一侧，归入 (-180, 180]。direction 是相对角距方向，
+  deviation_deg 使用第二侧减第一侧，归入 (-180, 180]。direction 沿第二侧减第一侧的连续黄经差判断，
   不是任一对象自身的运动；相切时报告的相对速率不一定恰为零。
   """
 
@@ -241,22 +241,6 @@ class MovingAspectEvents:
         raise ValueError("Hit must lie in the half-open TT interval")
     if self.hits != _ordered(self.hits, self.pairs):
       raise ValueError("Hits are not in stable moving-pair order")
-
-
-def moving_hit_utc(hit: MovingAspectHit) -> datetime:
-  """Read a moving hit's TT as display UTC without searching or calculating houses.
-
-  Conversion effects, leap-boundary precision and EventDisplayError follow
-  transit_hit_utc. The retained TT remains unchanged.
-
-  将移动命中的 TT 读为显示 UTC，不搜索或计算宫位。转换副作用、闰秒边界精度及
-  EventDisplayError 沿用 transit_hit_utc；保留的 TT 不变。
-  """
-  if type(hit) is not MovingAspectHit:
-    raise TypeError("hit must be a MovingAspectHit")
-  from astrology.celestial import event_utc
-
-  return event_utc(hit.jde_tt)
 
 
 def moving_aspect_events(

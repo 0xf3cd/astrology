@@ -15,11 +15,11 @@ from astrology import (
   MovingAspectHit,
   RelativeDirection,
   TransitSource,
+  event_utc,
   format_moving_events,
   format_return_hits,
   format_transit_hits,
   load_catalog,
-  moving_hit_utc,
 )
 
 
@@ -81,7 +81,7 @@ def test_populated_and_empty_tables_keep_both_roles_relative_direction_and_tt(
   row = text.splitlines()[-1].split(" | ")
   assert row[1].endswith("[moon]") and row[2].endswith("[sun]")
   assert row[-1] == repr(result.hits[0].jde_tt)
-  assert ("separation increasing" if language == "en" else "角距增大") in text
+  assert ("difference increasing" if language == "en" else "黄经差增大") in text
   assert (
     "First moving object | Second moving object"
     if language == "en"
@@ -94,12 +94,19 @@ def test_populated_and_empty_tables_keep_both_roles_relative_direction_and_tt(
   assert "[moon]" in empty and "[sun]" in empty and "2460370.5" in empty
 
 
-def test_explicitly_synthetic_public_major_aspect_tangent_preserves_nonzero_relative_rate() -> None:
+@pytest.mark.parametrize("language", ("en", "zh-CN"))
+def test_explicitly_synthetic_public_major_aspect_tangent_preserves_nonzero_relative_rate(
+  language: str,
+) -> None:
   result = _result()
   hit = replace(result.hits[0], direction=RelativeDirection.TANGENT)
   assert hit.relative_rate_deg_per_tt_day == 1
-  text = format_moving_events(replace(result, hits=(hit,)), load_catalog())
-  assert "separation tangent | 1.0 |" in text
+  text = format_moving_events(
+    replace(result, hits=(hit,)),
+    load_catalog(),
+    language=language,  # type: ignore[arg-type]
+  )
+  assert ("difference tangent | 1.0 |" if language == "en" else "相切 | 1.0 |") in text
 
 
 def test_populated_table_converts_only_retained_times(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -142,7 +149,7 @@ def test_populated_table_converts_only_retained_times(monkeypatch: pytest.Monkey
 )
 def test_conversion_ordinary_and_real_leap_boundary(jde_tt: float, expected: datetime) -> None:
   hit = _hit(jde_tt)
-  assert moving_hit_utc(hit) == expected
+  assert event_utc(hit) == expected
   assert hit.jde_tt == jde_tt
 
 
@@ -150,7 +157,7 @@ def test_conversion_ordinary_and_real_leap_boundary(jde_tt: float, expected: dat
 def test_display_errors_keep_raw_time_and_do_not_discard_hit(value: float) -> None:
   hit = _hit(value)
   with pytest.raises(EventDisplayError) as raised:
-    moving_hit_utc(hit)
+    event_utc(hit)
   assert raised.value.jde_tt == hit.jde_tt == value
   assert raised.value.operation == "jde_to_utc"
 
@@ -160,14 +167,14 @@ def test_display_1972_seam_and_rounding_carry(monkeypatch: pytest.MonkeyPatch) -
 
   floor = native.utc_to_jde(native.CivilDateTime(1972, 1, 1, 0))
   with pytest.raises(EventDisplayError):
-    moving_hit_utc(_hit(floor))
-  assert moving_hit_utc(_hit(math.nextafter(floor, math.inf))) == datetime(
+    event_utc(_hit(floor))
+  assert event_utc(_hit(math.nextafter(floor, math.inf))) == datetime(
     1972, 1, 1, 0, 0, 0, 40, tzinfo=UTC
   )
   monkeypatch.setattr(
     native, "jde_to_utc", lambda value: native.CivilDateTime(2099, 12, 31, 1 - 1e-12)
   )
-  assert moving_hit_utc(_hit()) == datetime(2100, 1, 1, tzinfo=UTC)
+  assert event_utc(_hit()) == datetime(2100, 1, 1, tzinfo=UTC)
   assert (
     format_moving_events(_result(), load_catalog())
     .splitlines()[-1]
@@ -185,7 +192,7 @@ def test_conversion_failure_keeps_native_exception_identity(
 
   monkeypatch.setattr(native, "jde_to_utc", fail)
   with pytest.raises(native.CelestialError) as raised:
-    moving_hit_utc(_hit())
+    event_utc(_hit())
   assert raised.value is error
 
 
@@ -215,7 +222,7 @@ def test_transit_formatters_still_reject_a_moving_result() -> None:
 @pytest.mark.parametrize("value", (None, True, "event", 2460392))
 def test_reader_rejects_non_hits(value: Any) -> None:
   with pytest.raises(TypeError):
-    moving_hit_utc(value)
+    event_utc(value)
 
 
 @pytest.mark.parametrize(

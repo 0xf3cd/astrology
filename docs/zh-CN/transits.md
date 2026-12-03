@@ -57,12 +57,12 @@ mercury conjunction sun 2460437.45999 increasing +0.812
 (event-display-zh-cn)=
 ## 读取 UTC 并输出事件表
 
-用 `transit_hit_utc` 读取无需地点的 UTC 时刻，用 `format_transit_hits` 输出英文或中文表。
+用 `event_utc` 读取无需地点的 UTC 时刻，用 `format_transit_hits` 输出英文或中文表。
 表中保留移动对象与固定源对象的角色、相位及有向分支、方向、原始 TT，以及模型和版本背景：
 
 ```{doctest}
->>> from astrology import format_transit_hits, load_catalog, transit_hit_utc
->>> displayed = transit_hit_utc(result.hits[0])
+>>> from astrology import format_transit_hits, load_catalog, event_utc
+>>> displayed = event_utc(result.hits[0])
 >>> displayed.isoformat(timespec="microseconds")
 '2024-03-22T17:40:34.047537+00:00'
 >>> displayed.isoformat(timespec="seconds")
@@ -96,7 +96,7 @@ UTC 区间之外；区间归属、排序和分类仍由原始 TT 决定。紧邻
 
 上游转换器接纳 `[1867522.5, 13689325.5)` 内的 JDE(TT)。显示还要求转换后民用日期不早于
 1972-01-01，并且 Python `datetime` 能表示该值（截至 9999 年，含舍入进位）。
-转换得到上游 1972 年前的 UT1 替代值时，`transit_hit_utc` 抛 `EventDisplayError`，不把该值
+转换得到上游 1972 年前的 UT1 替代值时，`event_utc` 抛 `EventDisplayError`，不把该值
 标成普通 UTC。范围及 Python datetime 构造失败也使用这个显示专用错误，保留来源 TT、操作、
 上游错误文本及原异常。原生 `CelestialError` 保持不变。1972 年模型交界处及闰秒步进都不是
 精确可逆转换。

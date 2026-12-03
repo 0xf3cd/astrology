@@ -136,9 +136,9 @@ failures raise `ChartDomainError` with the requested house system and available
 upstream diagnostics. See the [transit time limits](transits.md#limits-and-failures)
 for the fixed leap table's future-offset behavior.
 
-To display a retained hit without a location or snapshot, use `transit_hit_utc`
-for a transit/return hit, or `moving_hit_utc` for a moving-pair hit.
-Their `EventDisplayError` reports display-conversion failures separately
+To display a retained transit, return or moving-pair hit without a location or
+snapshot, use `event_utc`.
+Its `EventDisplayError` reports display-conversion failures separately
 from chart errors, including a pre-1972 UT1 substitute. See
 [event UTC and tables](transits.md#read-utc-and-format-event-tables) for the actual
 leap-interior display behavior; neither display UTC nor derived chart TT replaces

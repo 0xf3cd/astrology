@@ -63,13 +63,13 @@ be exactly zero.
 
 ## Read UTC and format event tables
 
-Use `transit_hit_utc` for a location-free UTC readout, and `format_transit_hits`
+Use `event_utc` for a location-free UTC readout, and `format_transit_hits`
 for an English or Chinese table. The table keeps the moving and fixed-source roles,
 aspect and oriented branch, direction, raw TT, and the model/version context:
 
 ```{doctest}
->>> from astrology import format_transit_hits, load_catalog, transit_hit_utc
->>> displayed = transit_hit_utc(result.hits[0])
+>>> from astrology import format_transit_hits, load_catalog, event_utc
+>>> displayed = event_utc(result.hits[0])
 >>> displayed.isoformat(timespec="microseconds")
 '2024-03-22T17:40:34.047537+00:00'
 >>> displayed.isoformat(timespec="seconds")
@@ -110,7 +110,7 @@ display on different civil dates.
 The upstream converter accepts JDE(TT) in `[1867522.5, 13689325.5)`. Display is
 further limited to converted civil dates at or after 1972-01-01 and values Python
 `datetime` can represent (through year 9999, including any rounding carry).
-If conversion yields the upstream pre-1972 UT1 substitute, `transit_hit_utc` raises
+If conversion yields the upstream pre-1972 UT1 substitute, `event_utc` raises
 `EventDisplayError` rather than labeling it ordinary UTC. Range and Python datetime
 construction failures use the same display-specific error and retain the source TT,
 operation, upstream message and original cause. Native `CelestialError` propagates

@@ -67,22 +67,24 @@ True
 True
 ```
 
-本命前及恰好位于本命 TT 的命中不计入。不同的事件不按时间容差合并。区间包含出生时刻时，
-事件来源的数值搜索可能返回另一个稍晚于本命 TT 的命中，它会通过严格晚于本命 TT 的过滤。
-要排除这种紧邻本命的命中，请选择之后所关心的返照附近区间。结果其余部分仍保存原盘、给定 UTC
-与转换后 TT 区间、所选星体、实际模型、有效域及版本。
+本命前及恰好位于本命 TT 的命中不计入。不同的事件不按时间容差合并。
+出生附近有一项已知限制：本命接触的数值近似可能报告在稍晚于本命 TT 的时刻并通过过滤，
+不能据此认定它是后来发生的另一次返照。可靠识别和排除该接触的修复由
+[#107](https://github.com/0xf3cd/astrology/issues/107) 跟进。
+若关心出生很久之后的返照，可在你要考察的那次返照附近搜索。
+结果其余部分仍保存原盘、给定 UTC 与转换后 TT 区间、所选星体、实际模型、有效域及版本。
 
 (return-tables-zh-cn)=
 ## 读取 UTC 并输出事件表
 
-用 `transit_hit_utc` 把保留命中读成带时区的 UTC `datetime`，无需地点或建盘。
+用 `event_utc` 把保留命中读成带时区的 UTC `datetime`，无需地点或建盘。
 `format_return_hits` 可输出英文或中文返照表，包含给定 UTC 与转换后 TT 区间、
 模型身份及版本。模型标识的格式见{ref}`保留的事件模型记录 <event-provenance-zh-cn>`：
 
 ```{doctest}
->>> from astrology import format_return_hits, load_catalog, transit_hit_utc
+>>> from astrology import format_return_hits, load_catalog, event_utc
 >>> catalog = load_catalog()
->>> transit_hit_utc(mercury.hits[0]).isoformat(timespec="seconds")
+>>> event_utc(mercury.hits[0]).isoformat(timespec="seconds")
 '2024-03-01T02:18:31+00:00'
 >>> print(format_return_hits(mercury, catalog))
 Planetary returns

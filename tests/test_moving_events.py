@@ -32,9 +32,9 @@ from astrology import (
   MovingEventDomainError,
   RelativeDirection,
   aspect_angle,
+  event_utc,
   moment_chart,
   moving_aspect_events,
-  moving_hit_utc,
 )
 from astrology.aspects import _signed
 from tools.calibrate_moving_reference import time_tolerance_seconds
@@ -336,7 +336,7 @@ def test_real_reversal_and_half_open_ownership(aspect: MajorAspect) -> None:
     assert first.relative_rate_deg_per_tt_day == -second.relative_rate_deg_per_tt_day
     assert first.direction is not second.direction
   event = forward.hits[0]
-  estimate = moving_hit_utc(event)
+  estimate = event_utc(event)
   for offset in range(-100, 101):
     split = estimate + timedelta(microseconds=offset)
     if adapter.moving_interval(split, END)[0] == event.jde_tt:
@@ -482,7 +482,7 @@ def test_retained_moving_event_builds_real_moment_chart_and_keeps_source_time() 
   config = ChartConfig(HouseSystem.WHOLE_SIGN, (Body.SUN, Body.MOON), ())
   chart = moment_chart(hit, Location(0, 0), config)
   assert chart.moment.source_jde_tt == hit.jde_tt
-  assert chart.moment.utc == moving_hit_utc(hit)
+  assert chart.moment.utc == event_utc(hit)
   assert len(chart.positions) == 2 and len(chart.houses.cusps_deg) == 12
   assert abs(_signed(chart.positions[0].longitude_deg - hit.second_longitude_deg)) < 1e-7
   with pytest.raises(ChartDomainError):

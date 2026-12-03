@@ -145,33 +145,6 @@ class TransitHit:
       raise ValueError("query_longitude_deg must be within [0, 360)")
 
 
-def transit_hit_utc(hit: TransitHit) -> datetime:
-  """Convert a retained hit's TT to an aware display datetime, without a chart or location.
-
-  This lazily initializes only upstream TT-to-civil conversion. It performs no event
-  search, house calculation or chart-specific moment_utc conversion. A converted
-  civil date before 1972-01-01 is the upstream UT1 substitute and raises
-  EventDisplayError. Other conversion/range failures retain their cause; native
-  CelestialError propagates unchanged. The hit and its raw TT are unchanged.
-
-  Display is not a new event authority. At leap boundaries it can repeat a second,
-  enter the next day/year or reverse order; Python datetime cannot represent a leap
-  second. Membership, ordering and classification continue to use hit.jde_tt.
-
-  将保留命中的 TT 转为带时区的显示 datetime，无需建盘或地点。仅延迟初始化上游 TT
-  到民用时刻的转换，不重新搜索事件、计算宫位或调用建盘专用的 moment_utc。转换所得
-  民用日期早于 1972-01-01 时属于上游 UT1 替代值，抛 EventDisplayError；其他转换或
-  范围失败保留异常因果链，原生 CelestialError 直接向外抛出。命中及其原始 TT 不变。
-  显示值不是新的事件依据：闰秒边界可能重复一秒、进入次日或次年，或逆转顺序，Python
-  datetime 无法表示闰秒。区间归属、排序和分类仍使用 hit.jde_tt。
-  """
-  if type(hit) is not TransitHit:
-    raise TypeError("hit must be a TransitHit")
-  from astrology.celestial import event_utc
-
-  return event_utc(hit.jde_tt)
-
-
 @dataclass(frozen=True, slots=True)
 class TransitHits:
   """Immutable source chart, search configuration, model provenance and ordered hits.
