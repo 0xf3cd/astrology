@@ -75,7 +75,7 @@ for changed in ({"pairs": ((a.Body.SUN, a.Body.SUN),)}, {"sources": ()}):
   else:
     raise RuntimeError("Moving-event validation disappeared under optimization")
 try:
-  a.moving_hit_utc(None)  # type: ignore[arg-type]
+  a.event_utc(None)  # type: ignore[arg-type]
 except TypeError:
   pass
 else:

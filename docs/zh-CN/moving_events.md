@@ -14,14 +14,14 @@
 
 ```{doctest}
 >>> from datetime import UTC, datetime
->>> from astrology import (Body, MajorAspect, moving_aspect_events, moving_hit_utc,
+>>> from astrology import (Body, MajorAspect, moving_aspect_events, event_utc,
 ...     format_moving_events, load_catalog)
 >>> events = moving_aspect_events(
 ...     pairs=((Body.SUN, Body.MOON),),
 ...     aspects=(MajorAspect.CONJUNCTION, MajorAspect.OPPOSITION),
 ...     start_utc=datetime(2024, 1, 1, tzinfo=UTC),
 ...     end_utc=datetime(2024, 2, 1, tzinfo=UTC))
->>> [(moving_hit_utc(hit).isoformat(timespec="seconds"), hit.aspect.value,
+>>> [(event_utc(hit).isoformat(timespec="seconds"), hit.aspect.value,
 ...   hit.direction.value) for hit in events.hits]
 [('2024-01-11T11:57:27+00:00', 'conjunction', 'increasing'), ('2024-01-25T17:54:00+00:00', 'opposition', 'increasing')]
 >>> table = format_moving_events(events, load_catalog(), language="zh-CN")
@@ -31,8 +31,8 @@
 ...     if row.startswith(("UTC |", "2024-")):
 ...         print(" | ".join(row.split(" | ")[:6]))
 UTC | 第一侧移动对象 | 第二侧移动对象 | 相位 | 分支 | 相对方向
-2024-01-11T11:57:27+00:00 | 太阳 [sun] | 月亮 [moon] | 合相 | 0°00'00" | 角距增大
-2024-01-25T17:54:00+00:00 | 太阳 [sun] | 月亮 [moon] | 对分相 | +180°00'00" | 角距增大
+2024-01-11T11:57:27+00:00 | 太阳 [sun] | 月亮 [moon] | 合相 | 0°00'00" | 黄经差增大
+2024-01-25T17:54:00+00:00 | 太阳 [sun] | 月亮 [moon] | 对分相 | +180°00'00" | 黄经差增大
 ```
 
 <!-- /usage: moving.events -->
@@ -63,7 +63,7 @@ USNO 将精确新月与满月分别定义为月亮减太阳的视黄经差 0°�
 | `hit.separation_deg`、`hit.deviation_deg` | 第二侧减第一侧的规范角度，及其相对分支的带符号偏差，归入 (-180, 180] |
 | `hit.first_longitude_deg`、`hit.second_longitude_deg` | 同一事件 TT 的原始地心视热带黄经，以度计 |
 | `hit.first_rate_deg_per_tt_day`、`hit.second_rate_deg_per_tt_day` | 原始速率；`relative_rate_deg_per_tt_day` 为第二侧减第一侧 |
-| `hit.direction` | `RelativeDirection`：角距增大、减小或相切，不是任一天体自身的顺逆行 |
+| `hit.direction` | `RelativeDirection`：黄经差增大、减小或相切，不是任一天体自身的顺逆行 |
 | `events.sources` | 每个不同请求身份一个 `TransitSource`，按首次出现排序 |
 
 表中的「分支」列显示 `branch_deg`，使用第二侧减第一侧；
@@ -115,7 +115,7 @@ UTC 端点须为有时区的内建 datetime，且归一后不早于 1972-01-01 U
 ...     ChartConfig(HouseSystem.WHOLE_SIGN, (Body.SUN, Body.MOON), ()))
 >>> chart.moment.source_jde_tt == hit.jde_tt
 True
->>> chart.moment.utc == moving_hit_utc(hit)
+>>> chart.moment.utc == event_utc(hit)
 True
 ```
 

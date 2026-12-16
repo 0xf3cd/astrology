@@ -32,7 +32,7 @@ src/astrology/
   chart.py          组合与不可变命盘结果
   _comparison.py    来源兼容性与已存命盘对象选择
   cross_aspects.py  静态比较给定命盘，保留双侧来源
-  event_records.py  共用的事件模型记录及显示错误
+  event_records.py  共用的事件模型记录、UTC 读取及显示错误
   transits.py       移动对固定源盘的精确区间事件
   moving_events.py  有序移动对象对的精确相位
   returns.py        基于精确行运命中的本命后行星返照选择
@@ -67,7 +67,7 @@ docs/zh-CN/         对应的中文指南与说明
 它保留源盘，不为移动侧制造出生记录或宫位几何。
 
 `moving_events.py` 负责有序移动对象对选择、相对方向结果及主要相位查询组合。
-`event_records.py` 定义两类事件共用的 `TransitSource` 事件模型记录及 `EventDisplayError`。
+`event_records.py` 定义两类事件共用的 `TransitSource` 事件模型记录、`EventDisplayError` 及 `event_utc` 读取入口。
 `TransitSource` 和 `EventDisplayError` 仍可通过既有的 `transits` 导入路径使用。
 
 `returns.py` 负责只接纳本命盘、选择十个天体的返照规则。它委托 `transit_hits`，
@@ -85,7 +85,7 @@ docs/zh-CN/         对应的中文指南与说明
 
 包导入、知识查询、分类、摘要及给定命盘的比较都不初始化原生天文库。
 `natal_chart`、`moment_chart`、`transit_hits` 和 `moving_aspect_events` 仅在调用时加载天文适配层。
-`return_hits` 校验来源及星体后委托 `transit_hits`。`transit_hit_utc`、`moving_hit_utc` 与非空事件表延迟使用
+`return_hits` 校验来源及星体后委托 `transit_hits`。`event_utc` 与非空事件表延迟使用
 TT 到民用时刻的转换，不搜索事件或建盘；空事件表与普通字段读取仍不初始化原生天文。
 `resolve_birth_time` 读取时区数据，`load_catalog` 读取包内知识；格式化函数使用调用方传入的
 目录，不读取目录资源。
