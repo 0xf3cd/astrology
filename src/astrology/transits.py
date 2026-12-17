@@ -13,7 +13,7 @@ from typing import Final, Literal, get_args
 
 from astrology._comparison import _selection_for_chart
 from astrology._distribution import installed_version
-from astrology._validation import finite_number, nonempty_text
+from astrology._validation import finite_number
 from astrology.aspects import _branches, _selected_aspects, aspect_angle
 from astrology.birth import _normalize_utc
 from astrology.chart import (
@@ -26,6 +26,12 @@ from astrology.chart import (
 from astrology.config import MajorAspect
 from astrology.event_records import EventDisplayError as EventDisplayError
 from astrology.event_records import TransitSource as TransitSource
+from astrology.event_records import (
+  _event_interval,
+  _event_members,
+  _require_event_versions,
+  _require_source_windows,
+)
 from astrology.objects import (
   AstronomicalObject,
   Body,
@@ -184,16 +190,14 @@ class TransitHits:
 
   def __post_init__(self) -> None:
     _require_chart(self.chart)
-    start = _normalize_utc(self.start_utc, "start_utc")
-    end = _normalize_utc(self.end_utc, "end_utc")
-    if start >= end:
-      raise ValueError("UTC interval must be nonempty and increasing")
-    for name, instant in (("start_utc", start), ("end_utc", end)):
-      object.__setattr__(self, name, instant)
-    for name in ("start_jde_tt", "end_jde_tt"):
-      object.__setattr__(self, name, finite_number(getattr(self, name), name))
-    if self.start_jde_tt >= self.end_jde_tt:
-      raise ValueError("TT interval must be nonempty and increasing")
+    start, end, start_tt, end_tt = _event_interval(
+      self.start_utc, self.end_utc, self.start_jde_tt, self.end_jde_tt
+    )
+    object.__setattr__(self, "start_utc", start)
+    object.__setattr__(self, "end_utc", end)
+    object.__setattr__(self, "start_jde_tt", start_tt)
+    object.__setattr__(self, "end_jde_tt", end_tt)
+
     moving = _moving(self.moving_objects)
     natal = _selection_for_chart(self.chart, self.natal_objects, "natal_objects")
     if not natal:
@@ -201,28 +205,12 @@ class TransitHits:
     aspects = _selected_aspects(self.aspects)
     for name, value in (("moving_objects", moving), ("natal_objects", natal), ("aspects", aspects)):
       object.__setattr__(self, name, value)
-    for name, member_type in (("sources", TransitSource), ("hits", TransitHit)):
-      values = getattr(self, name)
-      if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
-        raise TypeError(f"{name} must be a sequence")
-      values = tuple(values)
-      if any(type(value) is not member_type for value in values):
-        raise TypeError(f"{name} must contain only {member_type.__name__} values")
-      object.__setattr__(self, name, values)
+    object.__setattr__(self, "sources", _event_members(self.sources, "sources", TransitSource))
+    object.__setattr__(self, "hits", _event_members(self.hits, "hits", TransitHit))
     if tuple(source.moving_object for source in self.sources) != moving:
       raise ValueError("sources must match moving_objects in order")
-    for source in self.sources:
-      if (
-        not source.domain_start_jde_tt
-        <= self.start_jde_tt
-        < self.end_jde_tt
-        <= source.domain_end_jde_tt
-      ):
-        raise ValueError("TT interval leaves a retained event-source domain")
-      if self.end_jde_tt - self.start_jde_tt > source.maximum_span_tt_days:
-        raise ValueError("TT interval exceeds a retained event-source span")
-    for name in ("celestial_version", "astrology_version"):
-      nonempty_text(getattr(self, name), name)
+    _require_source_windows(self.sources, start_tt, end_tt)
+    _require_event_versions(self.celestial_version, self.astrology_version)
     for name, expected in (
       ("position_frame", _POSITION_FRAME),
       ("time_policy", _TIME_POLICY),

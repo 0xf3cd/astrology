@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-24T20:25:16.811820+00:00",
+  "generated_utc": "2026-12-16T05:50:55.457280+00:00",
   "source": {
     "pyswisseph_version": "2.10.3.2",
     "library_version": "2.10.03",
@@ -12,7 +12,8 @@
     "algorithm": "1/16- and 1/256-TT-day sign-change scans, bisection and relative-rate sign-change extrema. Numerical selected-window audit, not a complete event or tangency oracle; adjacent double sign changes inside a partition are not certified.",
     "selection": "Eight fixed ordinary-crossing cases selected before native comparison; all retained",
     "manual": "https://www.astro.com/swisseph/swephprg.htm",
-    "recipe_sha256": "e49e8622cbd60bc8af82c2ae37e4c18aaed25b139e227aeb5156370b08a071f3"
+    "recipe_sha256": "0b2a8dec3632ee404fe03a635282637f9ce777f5b5860e0236cf154864a0d7c8",
+    "event_search_recipe_sha256": "710d50d788ce07553a8f3c30eea21f9a769a9064ba7c58e9fed27a69df855e85"
   },
   "cases": [
     {
@@ -375,7 +376,7 @@
     }
   ],
   "calibration": {
-    "calibrated_utc": "2026-11-24T20:26:05.187614+00:00",
+    "calibrated_utc": "2026-12-16T05:51:34.129085+00:00",
     "native_version": "1.1.1",
     "sample_count": 696,
     "time_count": 116,

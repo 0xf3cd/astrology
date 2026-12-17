@@ -430,6 +430,11 @@ def test_reference_recipes_and_bilateral_calibration_are_pinned() -> None:
       hashlib.sha256((Path(__file__).parents[1] / "tools" / filename).read_bytes()).hexdigest()
       == fixture[block]["recipe_sha256"]
     )
+  shared_recipe = Path(__file__).parents[1] / "tools" / "_reference_events.py"
+  assert (
+    hashlib.sha256(shared_recipe.read_bytes()).hexdigest()
+    == fixture["source"]["event_search_recipe_sha256"]
+  )
   assert fixture["calibration"]["native_version"] == "1.1.1"
   assert "candidate_sha256" not in fixture["calibration"]
   assert "native_observations_sha256" not in fixture["calibration"]

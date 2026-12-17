@@ -37,7 +37,7 @@ src/astrology/
   chart.py          Composition and immutable chart results
   _comparison.py    Source compatibility and stored-chart object selection
   cross_aspects.py  Static comparison of supplied charts, retaining both sources
-  event_records.py  Shared event-provider records, UTC readout and display errors
+  event_records.py  Event-provider records, shared result validation and UTC display
   transits.py       Exact moving-to-fixed-source interval events
   moving_events.py  Exact aspects between ordered moving pairs
   returns.py        Post-natal planetary return selection over exact transit hits
@@ -81,7 +81,7 @@ source chart without creating a moving-side birth record or house geometry.
 
 `moving_events.py` owns ordered moving-pair selection, relative-direction results
 and major-aspect query composition. `event_records.py` owns the `TransitSource`
-provider record, `EventDisplayError` and `event_utc` reader shared by both event families.
+provider record, common result validation, `EventDisplayError` and `event_utc`.
 `TransitSource` and `EventDisplayError` remain importable through `transits`.
 
 `returns.py` owns natal-only, ten-body return selection. It delegates to

@@ -10,6 +10,7 @@ import hashlib
 import importlib
 import json
 import math
+import sys
 from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import partial
@@ -17,7 +18,12 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Protocol, cast
 
+if __name__ == "__main__" and not __package__:
+  sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from tests.test_reference import NODE_TOLERANCE_ARCSEC, _meeus_nodes
+from tools._reference_events import bisect as _bisect_reference
+from tools._reference_events import fixed_crossings, recipe_sha256
 
 
 class _Swiss(Protocol):
@@ -36,45 +42,24 @@ def _state(swe: _Swiss, body: int, instant: float) -> tuple[float, float]:
 
 
 def _bisect(function: Callable[[float], float], left: float, right: float) -> float:
-  first = function(left)
-  if first * function(right) > 0:
-    raise ValueError("Reference root is not bracketed")
-  for _ in range(60):
-    middle = (left + right) / 2
-    if middle in (left, right):
-      break
-    value = function(middle)
-    if first * value <= 0:
-      right = middle
-    else:
-      left, first = middle, value
-  return (left + right) / 2
+  return _bisect_reference(function, left, right)
 
 
 def _crossings(
   position: Callable[[float], tuple[float, float]], level: float, start: float, end: float
 ) -> list[dict[str, object]]:
-  def deviation(instant: float) -> float:
-    return (position(instant)[0] - level + 180) % 360 - 180
-
   hits: list[dict[str, object]] = []
-  left = start
-  while left < end:
-    right = min(left + 0.0625, end)
-    first, last = deviation(left), deviation(right)
-    if first * last < 0 and abs(first - last) < 180:
-      instant = _bisect(deviation, left, right)
-      longitude, rate = position(instant)
-      hits.append(
-        {
-          "jde_tt": instant,
-          "longitude_deg": longitude,
-          "longitude_rate_deg_per_tt_day": rate,
-          "direction": "increasing" if rate > 0 else "decreasing",
-          "bracket_jde_tt": [left, right],
-        }
-      )
-    left = right
+  for instant, left, right in fixed_crossings(position, level, start, end):
+    longitude, rate = position(instant)
+    hits.append(
+      {
+        "jde_tt": instant,
+        "longitude_deg": longitude,
+        "longitude_rate_deg_per_tt_day": rate,
+        "direction": "increasing" if rate > 0 else "decreasing",
+        "bracket_jde_tt": [left, right],
+      }
+    )
   return hits
 
 
@@ -218,6 +203,7 @@ def _generate(swe: _Swiss) -> dict[str, object]:
         (Path(__file__).parents[1] / "tests/test_reference.py").read_bytes()
       ).hexdigest(),
       "recipe_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+      "event_search_recipe_sha256": recipe_sha256(),
     },
     "calibration": calibration,
     "cases": cases,
