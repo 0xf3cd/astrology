@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import math
+import sys
 from collections.abc import Callable
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -16,6 +17,12 @@ from pathlib import Path
 from typing import Any
 
 import swisseph as swe  # type: ignore[import-not-found]
+
+if __package__ in (None, ""):
+  sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools._reference_events import bisect as _bisect
+from tools._reference_events import recipe_sha256
 
 FLAGS = 260
 BODIES = {"sun": 0, "moon": 1, "mercury": 2, "mars": 4, "jupiter": 5, "saturn": 6}
@@ -43,21 +50,7 @@ def state(body: str, jde_tt: float) -> tuple[float, float]:
 
 
 def bisect(function: Callable[[float], float], left: float, right: float) -> float:
-  before = function(left)
-  if before * function(right) >= 0:
-    raise ValueError("Expected a strict sign-changing bracket")
-  for _ in range(80):
-    middle = (left + right) / 2
-    if middle in (left, right):
-      break
-    value = function(middle)
-    if value == 0:
-      return middle
-    if value * before < 0:
-      right = middle
-    else:
-      left, before = middle, value
-  return (left + right) / 2
+  return _bisect(function, left, right, strict=True)
 
 
 def crossings(
@@ -178,6 +171,7 @@ def generate_reference() -> dict[str, Any]:
       "selection": "Eight fixed ordinary-crossing cases selected before native comparison; all retained",
       "manual": "https://www.astro.com/swisseph/swephprg.htm",
       "recipe_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+      "event_search_recipe_sha256": recipe_sha256(),
     },
     "cases": cases,
     "calibration_states": samples,

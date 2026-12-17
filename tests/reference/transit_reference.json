@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-05T07:50:00.757969+00:00",
+  "generated_utc": "2026-12-17T07:07:04.092552+00:00",
   "source": {
     "pyswisseph_version": "2.10.3.2",
     "library_version": "2.10.03",
@@ -11,7 +11,8 @@
     "manual": "https://www.astro.com/swisseph/swephprg.htm",
     "node_reference": "tests.test_reference._meeus_nodes: Meeus ch.47 plus ch.22 low-accuracy nutation",
     "node_reference_sha256": "5a68f341f176b15401b9be7f58203b14f5b1e92401e367ca641e6a22d931bfe0",
-    "recipe_sha256": "cedc67c1dd0e6dc2b80d6cde349a9da917bba495c77cda650ac41c57b1ad8caa"
+    "recipe_sha256": "dbde716f3439dac19c9db02744ad09b040134958e6c34d3951f7136e3f041d4e",
+    "event_search_recipe_sha256": "0606a6cdda80dec63d9328b3c5c8701706911edba7af4d59dab3f6cb28d1ecfd"
   },
   "calibration": {
     "native_version": "1.1.1",

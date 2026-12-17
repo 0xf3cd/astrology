@@ -482,6 +482,11 @@ def test_reference_provenance_and_recipe_are_pinned() -> None:
   assert fixture["calibration"]["sample_count"] == 1830
   recipe = Path(__file__).parents[1] / "tools" / "fetch_transit_reference.py"
   assert hashlib.sha256(recipe.read_bytes()).hexdigest() == fixture["source"]["recipe_sha256"]
+  shared_recipe = recipe.with_name("_reference_events.py")
+  assert (
+    hashlib.sha256(shared_recipe.read_bytes()).hexdigest()
+    == fixture["source"]["event_search_recipe_sha256"]
+  )
   assert len(fixture["cases"]) == 17
   node_reference = Path(__file__).with_name("test_reference.py")
   assert (

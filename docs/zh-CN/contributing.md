@@ -137,6 +137,9 @@ doctrees、缓存及其他构建控制文件不进入站点成品。检查所有
 
 ## 正确性
 
+行运、十体返照和移动配对的夹具都记录两项 SHA-256：各自的生成程序和共用的
+`tools/_reference_events.py`。共用程序改动后，需重生成这三份夹具。
+
 分两步重生成 `tests/reference/moving_pair_reference.json`。
 先用 Swiss/Moshier 生成独立候选，不导入 astrology 或其原生后端：
 
@@ -180,8 +183,9 @@ uv run --no-project --python 3.11 --with pyswisseph==2.10.3.2 python tools/fetch
 uv run --locked python tools/calibrate_planetary_return_reference.py --candidates <candidates-path> --output <fixture-path> --observations <observations-path>
 ```
 
-第二条命令执行同后端组合与校准，不生成独立参考。夹具钉住两份配方及原生观察文件的散列，
-分别记录生成与校准时间。69.184 秒的 TT−UTC 偏移仅适用于其中 2022–2026 年的民用输入。
+第二条命令执行同后端组合与校准，不生成独立参考。夹具还记录校准程序、行运夹具及原生观察
+文件的散列，并分别记录生成与校准时间。重生成行运夹具后，用 `--transit-reference` 指定新
+文件，重新校准十体返照夹具。69.184 秒的 TT−UTC 偏移仅适用于其中 2022–2026 年的民用输入。
 夹具的 `source.algorithm` 说明独立搜索及其限度。
 
 逐命中时间容差为 `max(2 seconds, 2 * angular_tolerance_deg / abs(reference_rate) * 86400)`，

@@ -182,6 +182,10 @@ silent substitutions, and factories whose return type depends on hidden state.
 
 ## Correctness
 
+The transit, ten-body return and moving-pair fixtures record the SHA-256 of
+their own generator and of `tools/_reference_events.py`. If the shared recipe
+changes, regenerate all three fixtures.
+
 Regenerate `tests/reference/moving_pair_reference.json` in two steps.
 First generate independent candidates with Swiss/Moshier, without importing
 astrology or its native backend:
@@ -235,8 +239,11 @@ uv run --locked python tools/calibrate_planetary_return_reference.py --candidate
 ```
 
 The second command performs same-backend composition and calibration, not
-independent reference generation. The fixture pins both recipe hashes and the
-native-observation hash and records generation and calibration times separately.
+independent reference generation. The fixture also records the calibrator,
+transit fixture and native-observation hashes, with separate generation and
+calibration times.
+If you regenerate the transit fixture, recalibrate the ten-body return fixture
+against the new transit file using `--transit-reference`.
 Its 69.184-second TT−UTC offset applies only to the 2022–2026 civil inputs.
 The fixture's `source.algorithm` describes the independent search and its limits.
 

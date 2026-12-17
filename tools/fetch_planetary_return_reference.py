@@ -9,13 +9,18 @@ import argparse
 import hashlib
 import json
 import math
-from collections.abc import Callable
+import sys
 from datetime import UTC, datetime, timedelta
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
 import swisseph as swe  # type: ignore[import-not-found]
+
+if __package__ in (None, ""):
+  sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools._reference_events import recipe_sha256, scan_fixed_crossings
 
 FLAGS = 260
 TT_MINUS_UTC_SECONDS = 69.184
@@ -53,45 +58,26 @@ def state(body: int, instant: float) -> tuple[float, float]:
   return longitude, rate
 
 
-def bisect(function: Callable[[float], float], left: float, right: float) -> float:
-  first = function(left)
-  if first * function(right) > 0:
-    raise ValueError("Reference root is not bracketed")
-  for _ in range(60):
-    middle = (left + right) / 2
-    if middle in (left, right):
-      break
-    value = function(middle)
-    if first * value <= 0:
-      right = middle
-    else:
-      left, first = middle, value
-  return (left + right) / 2
-
-
 def crossings(body: int, level: float, start: float, end: float) -> list[dict[str, Any]]:
-  def deviation(instant: float) -> float:
-    return (state(body, instant)[0] - level + 180) % 360 - 180
+  def position(instant: float) -> tuple[float, float]:
+    return state(body, instant)
 
   hits: list[dict[str, Any]] = []
-  left = start
-  while left < end:
-    right = min(left + 0.0625, end)
-    first, last = deviation(left), deviation(right)
-    if first * last < 0 and abs(first - last) < 180:
-      instant = bisect(deviation, left, right)
-      longitude, rate = state(body, instant)
-      hits.append(
-        {
-          "jde_tt": instant,
-          "longitude_deg": longitude,
-          "rate_deg_per_tt_day": rate,
-          "direction": "increasing" if rate > 0 else "decreasing",
-          "residual_deg": (longitude - level + 180) % 360 - 180,
-          "bracket_jde_tt": [left, right],
-        }
-      )
-    left = right
+
+  def record_crossing(instant: float, left: float, right: float) -> None:
+    longitude, rate = position(instant)
+    hits.append(
+      {
+        "jde_tt": instant,
+        "longitude_deg": longitude,
+        "rate_deg_per_tt_day": rate,
+        "direction": "increasing" if rate > 0 else "decreasing",
+        "residual_deg": (longitude - level + 180) % 360 - 180,
+        "bracket_jde_tt": [left, right],
+      }
+    )
+
+  scan_fixed_crossings(position, level, start, end, record_crossing)
   if hits != sorted(hits, key=lambda hit: hit["jde_tt"]):
     raise RuntimeError("Reference crossings must be in increasing TT order")
   return hits
@@ -184,6 +170,7 @@ def main() -> None:
       "algorithm": "signed-longitude sign changes on 0.0625 TT-day partitions, refined by 60 bisection iterations; these positive cases do not seek stationary tangencies or adjacent double crossings inside one partition and are not a complete event oracle",
       "manual": "https://www.astro.com/swisseph/swephprg.htm",
       "recipe_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+      "event_search_recipe_sha256": recipe_sha256(),
     },
     "cases": cases,
   }

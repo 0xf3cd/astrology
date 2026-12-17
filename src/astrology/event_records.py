@@ -1,20 +1,24 @@
-"""Provider records and UTC display shared by exact-event queries.
+"""Provider records, result validation and UTC display shared by exact-event queries.
 
-精确事件查询共用的事件模型记录及 UTC 显示。
+精确事件查询共用的事件模型记录、结果校验及 UTC 显示。
 """
 
 from __future__ import annotations
 
 import datetime
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeVar, cast
 
 from astrology._validation import finite_number, nonempty_text
+from astrology.birth import _normalize_utc
 from astrology.objects import AstronomicalObject, _is_astronomical_object
 
 if TYPE_CHECKING:
   from astrology.moving_events import MovingAspectHit
   from astrology.transits import TransitHit
+
+_Member = TypeVar("_Member")
 
 
 def event_utc(hit: TransitHit | MovingAspectHit) -> datetime.datetime:
@@ -109,3 +113,45 @@ class TransitSource:
       object.__setattr__(self, name, finite_number(getattr(self, name), name))
     if self.domain_start_jde_tt >= self.domain_end_jde_tt or self.maximum_span_tt_days <= 0:
       raise ValueError("Event domain and maximum span must be nonempty and positive")
+
+
+def _event_interval(
+  start_utc: datetime.datetime,
+  end_utc: datetime.datetime,
+  start_jde_tt: float,
+  end_jde_tt: float,
+) -> tuple[datetime.datetime, datetime.datetime, float, float]:
+  start = _normalize_utc(start_utc, "start_utc")
+  end = _normalize_utc(end_utc, "end_utc")
+  if start >= end:
+    raise ValueError("UTC interval must be nonempty and increasing")
+
+  start_tt = finite_number(start_jde_tt, "start_jde_tt")
+  end_tt = finite_number(end_jde_tt, "end_jde_tt")
+  if start_tt >= end_tt:
+    raise ValueError("TT interval must be nonempty and increasing")
+  return start, end, start_tt, end_tt
+
+
+def _event_members(values: object, name: str, member_type: type[_Member]) -> tuple[_Member, ...]:
+  if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
+    raise TypeError(f"{name} must be a sequence")
+  members = tuple(values)
+  if any(type(member) is not member_type for member in members):
+    raise TypeError(f"{name} must contain only {member_type.__name__} values")
+  return cast("tuple[_Member, ...]", members)
+
+
+def _require_source_windows(
+  sources: tuple[TransitSource, ...], start_jde_tt: float, end_jde_tt: float
+) -> None:
+  for source in sources:
+    if not source.domain_start_jde_tt <= start_jde_tt < end_jde_tt <= source.domain_end_jde_tt:
+      raise ValueError("TT interval leaves a retained event-source domain")
+    if end_jde_tt - start_jde_tt > source.maximum_span_tt_days:
+      raise ValueError("TT interval exceeds a retained event-source span")
+
+
+def _require_event_versions(celestial_version: str, astrology_version: str) -> None:
+  nonempty_text(celestial_version, "celestial_version")
+  nonempty_text(astrology_version, "astrology_version")

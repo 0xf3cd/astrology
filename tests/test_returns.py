@@ -449,6 +449,15 @@ def test_planetary_reference_provenance_counts_recipes_and_observations() -> Non
   fetch = Path(__file__).parents[1] / "tools" / "fetch_planetary_return_reference.py"
   calibrate = Path(__file__).parents[1] / "tools" / "calibrate_planetary_return_reference.py"
   assert hashlib.sha256(fetch.read_bytes()).hexdigest() == reference["source"]["recipe_sha256"]
+  shared_recipe = fetch.with_name("_reference_events.py")
+  assert (
+    hashlib.sha256(shared_recipe.read_bytes()).hexdigest()
+    == reference["source"]["event_search_recipe_sha256"]
+  )
+  assert (
+    hashlib.sha256(PLANETARY_REFERENCE.with_name("transit_reference.json").read_bytes()).hexdigest()
+    == reference["calibration"]["transit_reference_sha256"]
+  )
   assert (
     hashlib.sha256(calibrate.read_bytes()).hexdigest()
     == reference["calibration"]["calibration_recipe_sha256"]

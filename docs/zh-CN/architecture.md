@@ -32,7 +32,7 @@ src/astrology/
   chart.py          组合与不可变命盘结果
   _comparison.py    来源兼容性与已存命盘对象选择
   cross_aspects.py  静态比较给定命盘，保留双侧来源
-  event_records.py  共用的事件模型记录、UTC 读取及显示错误
+  event_records.py  事件模型记录、共用结果校验及 UTC 显示
   transits.py       移动对固定源盘的精确区间事件
   moving_events.py  有序移动对象对的精确相位
   returns.py        基于精确行运命中的本命后行星返照选择
@@ -67,7 +67,7 @@ docs/zh-CN/         对应的中文指南与说明
 它保留源盘，不为移动侧制造出生记录或宫位几何。
 
 `moving_events.py` 负责有序移动对象对选择、相对方向结果及主要相位查询组合。
-`event_records.py` 定义两类事件共用的 `TransitSource` 事件模型记录、`EventDisplayError` 及 `event_utc` 读取入口。
+`event_records.py` 定义 `TransitSource` 事件模型记录、共用结果校验、`EventDisplayError` 及 `event_utc`。
 `TransitSource` 和 `EventDisplayError` 仍可通过既有的 `transits` 导入路径使用。
 
 `returns.py` 负责只接纳本命盘、选择十个天体的返照规则。它委托 `transit_hits`，
