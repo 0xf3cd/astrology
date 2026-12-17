@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-17T06:54:20.865693+00:00",
+  "generated_utc": "2026-12-17T07:07:11.223038+00:00",
   "source": {
     "pyswisseph_version": "2.10.3.2",
     "library_version": "2.10.03",
@@ -13,7 +13,7 @@
     "selection": "Eight fixed ordinary-crossing cases selected before native comparison; all retained",
     "manual": "https://www.astro.com/swisseph/swephprg.htm",
     "recipe_sha256": "e1caf02b21857d953788ea2abbd4d01aca598f0724d199d0c251075eeee31bce",
-    "event_search_recipe_sha256": "05c67c0e531c7c522456090fb2b17f62b8c90c9f04d6dfe4b3a87a6aacd7b513"
+    "event_search_recipe_sha256": "0606a6cdda80dec63d9328b3c5c8701706911edba7af4d59dab3f6cb28d1ecfd"
   },
   "cases": [
     {
@@ -376,7 +376,7 @@
     }
   ],
   "calibration": {
-    "calibrated_utc": "2026-12-17T06:54:59.548471+00:00",
+    "calibrated_utc": "2026-12-17T07:07:49.929849+00:00",
     "native_version": "1.1.1",
     "sample_count": 696,
     "time_count": 116,

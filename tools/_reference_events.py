@@ -15,16 +15,18 @@ def recipe_sha256() -> str:
 def bisect(
   function: Callable[[float], float], left: float, right: float, *, strict: bool = False
 ) -> float:
-  """Refine a fixed-level bracket (60 steps) or a strict moving-pair bracket (80).
+  """Refine a fixed-longitude bracket or a strict moving-pair bracket.
 
-  Strict mode rejects a nonnegative endpoint product and returns exact
-  midpoint roots immediately. In fixed-level mode, a zero product of the
-  left and midpoint values selects the left half.
+  The fixed-longitude search takes at most 60 steps and selects the left half
+  when the left and midpoint values multiply to zero. With `strict=True` the
+  search takes at most 80 steps, rejects a nonnegative endpoint product and
+  returns immediately at an exact midpoint root.
 
-  细化固定黄经求根区间（最多 60 次）或移动配对的严格变号区间（最多 80 次）。
+  细化固定黄经求根区间或移动配对的严格变号区间。
 
-  严格模式拒绝端点函数值乘积非负的区间，并在中点恰为根时立即返回。固定黄经
-  模式下，左端与中点的函数值乘积为零时选左半区间。
+  固定黄经搜索最多迭代 60 次，左端与中点的函数值乘积为零时选左半区间。
+  `strict=True` 时最多迭代 80 次，拒绝端点函数值乘积非负的区间，并在中点
+  恰为根时立即返回。
   """
   first = function(left)
   endpoint_product = first * function(right)

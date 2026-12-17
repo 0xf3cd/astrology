@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-17T06:54:15.504364+00:00",
+  "generated_utc": "2026-12-17T07:07:05.875826+00:00",
   "source": {
     "pyswisseph_version": "2.10.3.2",
     "library_version": "2.10.03",
@@ -11,7 +11,7 @@
     "algorithm": "signed-longitude sign changes on 0.0625 TT-day partitions, refined by 60 bisection iterations; these positive cases do not seek stationary tangencies or adjacent double crossings inside one partition and are not a complete event oracle",
     "manual": "https://www.astro.com/swisseph/swephprg.htm",
     "recipe_sha256": "d621d07a5bbd3791f080cfce8130c1414da83f19882804c8abf8c3a8d1b81515",
-    "event_search_recipe_sha256": "05c67c0e531c7c522456090fb2b17f62b8c90c9f04d6dfe4b3a87a6aacd7b513"
+    "event_search_recipe_sha256": "0606a6cdda80dec63d9328b3c5c8701706911edba7af4d59dab3f6cb28d1ecfd"
   },
   "cases": [
     {
@@ -350,10 +350,10 @@
       ]
     }
   ],
-  "calibrated_utc": "2026-12-17T06:54:34.997894+00:00",
+  "calibrated_utc": "2026-12-17T07:07:25.221763+00:00",
   "calibration": {
     "native_version": "1.1.1",
-    "transit_reference_sha256": "13e6a68f18a5cc146c7d40cd872c75fee50c0bec940c0a0a161a60380f3d7312",
+    "transit_reference_sha256": "27852f89602fa7ae792b29b7db615f751028d2b924fd25d93811d48ee2b2aecf",
     "calibration_recipe_sha256": "abacf0c6fd75805ad563aed083d5860b4f2d8ea1c21b7037c2cf6402db32705b",
     "angular_tolerance_deg": {
       "sun": 0.0002,
