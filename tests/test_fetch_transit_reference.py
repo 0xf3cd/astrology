@@ -36,6 +36,13 @@ def test_reference_brackets_resolve_roots_but_not_a_wrap_discontinuity() -> None
   assert reference._crossings(lambda instant: ((179.1 + instant * 2) % 360, 2), 0, 0, 1) == []
 
 
+def test_scan_preserves_an_exhausted_sampler_error() -> None:
+  samples = iter([(10.0, 1.0)])
+
+  with pytest.raises(StopIteration):
+    reference._crossings(lambda instant: next(samples), 0, 0, 1)
+
+
 def test_recipe_rejects_a_mislabelled_optional_package(
   monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

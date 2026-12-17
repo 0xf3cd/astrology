@@ -4,7 +4,7 @@
 """
 
 import hashlib
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
 
 
@@ -15,9 +15,16 @@ def recipe_sha256() -> str:
 def bisect(
   function: Callable[[float], float], left: float, right: float, *, strict: bool = False
 ) -> float:
-  """Refine a fixed-level or strict moving-pair bracket.
+  """Refine a fixed-level bracket (60 steps) or a strict moving-pair bracket (80).
 
-  细化固定黄经求根区间或移动配对的严格变号区间。
+  Strict mode rejects a nonnegative endpoint product and returns exact
+  midpoint roots immediately. In fixed-level mode, a zero product of the
+  left and midpoint values selects the left half.
+
+  细化固定黄经求根区间（最多 60 次）或移动配对的严格变号区间（最多 80 次）。
+
+  严格模式拒绝端点函数值乘积非负的区间，并在中点恰为根时立即返回。固定黄经
+  模式下，左端与中点的函数值乘积为零时选左半区间。
   """
   first = function(left)
   endpoint_product = first * function(right)
@@ -45,12 +52,16 @@ def bisect(
   return (left + right) / 2
 
 
-def fixed_crossings(
-  position: Callable[[float], tuple[float, float]], level: float, start: float, end: float
-) -> Iterator[tuple[float, float, float]]:
-  """Yield a fixed-longitude crossing and its scan bracket in TT.
+def scan_fixed_crossings(
+  position: Callable[[float], tuple[float, float]],
+  level: float,
+  start: float,
+  end: float,
+  record_crossing: Callable[[float, float, float], None],
+) -> None:
+  """Call `record_crossing` with each crossing and its scan endpoints in TT.
 
-  逐个给出固定黄经穿越及其扫描区间，时标为 TT。
+  对每次固定黄经穿越调用 `record_crossing`，传入穿越时刻及扫描区间的两个端点，时标均为 TT。
   """
 
   def deviation(instant: float) -> float:
@@ -61,5 +72,5 @@ def fixed_crossings(
     right = min(left + 0.0625, end)
     first, last = deviation(left), deviation(right)
     if first * last < 0 and abs(first - last) < 180:
-      yield bisect(deviation, left, right), left, right
+      record_crossing(bisect(deviation, left, right), left, right)
     left = right

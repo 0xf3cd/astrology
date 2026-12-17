@@ -18,7 +18,7 @@ from typing import Any
 
 import swisseph as swe  # type: ignore[import-not-found]
 
-if __name__ == "__main__" and not __package__:
+if __package__ in (None, ""):
   sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools._reference_events import bisect as _bisect

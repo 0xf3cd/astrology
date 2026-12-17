@@ -18,12 +18,12 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Protocol, cast
 
-if __name__ == "__main__" and not __package__:
+if __package__ in (None, ""):
   sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tests.test_reference import NODE_TOLERANCE_ARCSEC, _meeus_nodes
 from tools._reference_events import bisect as _bisect_reference
-from tools._reference_events import fixed_crossings, recipe_sha256
+from tools._reference_events import recipe_sha256, scan_fixed_crossings
 
 
 class _Swiss(Protocol):
@@ -49,7 +49,8 @@ def _crossings(
   position: Callable[[float], tuple[float, float]], level: float, start: float, end: float
 ) -> list[dict[str, object]]:
   hits: list[dict[str, object]] = []
-  for instant, left, right in fixed_crossings(position, level, start, end):
+
+  def record_crossing(instant: float, left: float, right: float) -> None:
     longitude, rate = position(instant)
     hits.append(
       {
@@ -60,6 +61,8 @@ def _crossings(
         "bracket_jde_tt": [left, right],
       }
     )
+
+  scan_fixed_crossings(position, level, start, end, record_crossing)
   return hits
 
 

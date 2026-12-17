@@ -17,11 +17,10 @@ from typing import Any
 
 import swisseph as swe  # type: ignore[import-not-found]
 
-if __name__ == "__main__" and not __package__:
+if __package__ in (None, ""):
   sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tools._reference_events import bisect as bisect
-from tools._reference_events import fixed_crossings, recipe_sha256
+from tools._reference_events import recipe_sha256, scan_fixed_crossings
 
 FLAGS = 260
 TT_MINUS_UTC_SECONDS = 69.184
@@ -64,7 +63,8 @@ def crossings(body: int, level: float, start: float, end: float) -> list[dict[st
     return state(body, instant)
 
   hits: list[dict[str, Any]] = []
-  for instant, left, right in fixed_crossings(position, level, start, end):
+
+  def record_crossing(instant: float, left: float, right: float) -> None:
     longitude, rate = position(instant)
     hits.append(
       {
@@ -76,6 +76,8 @@ def crossings(body: int, level: float, start: float, end: float) -> list[dict[st
         "bracket_jde_tt": [left, right],
       }
     )
+
+  scan_fixed_crossings(position, level, start, end, record_crossing)
   if hits != sorted(hits, key=lambda hit: hit["jde_tt"]):
     raise RuntimeError("Reference crossings must be in increasing TT order")
   return hits
